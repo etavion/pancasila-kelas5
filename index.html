@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Pancasila Kelas 5 Ceria</title>
+<style>
+  body { font-family: 'Comic Sans MS', Arial, sans-serif; background: linear-gradient(to bottom, #f9e79f, #ffffff); padding: 20px; }
+  h1 { text-align: center; color: #f39c12; }
+  #timer { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 10px; }
+  #progress-container { width: 100%; background: #ddd; border-radius: 10px; margin-bottom: 20px; height: 20px; }
+  #progress-bar { width: 0%; height: 100%; background: #27ae60; border-radius: 10px; transition: width 0.3s; }
+  .soal { margin-bottom: 20px; background: #fcf3cf; padding: 15px; border-radius: 12px; box-shadow: 0 0 8px rgba(0,0,0,0.2); }
+  .jawaban label { display: block; margin: 5px 0; cursor: pointer; padding: 8px; border-radius: 8px; border: 1px solid transparent; transition: 0.2s; font-size: 16px; }
+  .jawaban input[type=radio] { margin-right: 10px; }
+  .jawaban label:hover { background-color: #f7dc6f; }
+  .correct { background-color: #d4edda !important; color: #155724; border-color: #28a745 !important; }
+  .wrong { background-color: #f8d7da !important; color: #721c24; border-color: #dc3545 !important; }
+  .result { font-size: 24px; text-align: center; margin-top: 20px; font-weight: bold; color: #c0392b; }
+  button { display: block; margin: 20px auto; padding: 12px 25px; font-size: 18px; background: #f39c12; color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px #d35400; }
+  button:active { box-shadow: 0 2px #d35400; transform: translateY(2px); }
+  @media(max-width:600px){ .jawaban label{font-size:14px; padding:6px;} }
+</style>
+</head>
+<body>
+
+<h1>Kuis Pancasila Kelas 5 Ceria</h1>
+<div id="timer">25:00</div>
+<div id="progress-container"><div id="progress-bar"></div></div>
+
+<form id="kuisForm"></form>
+
+<div class="result" id="result"></div>
+<button id="selesaiBtn">Selesai</button>
+
+<script>
+// Soal Kelas 5
+const soalData = [
+{soal:"Hubungan antar-sila Pancasila berarti…",pilihan:["Sila satu bisa dijalankan sendiri tanpa sila lain","Semua sila saling mendukung dan tidak bisa dipisahkan","Sila terakhir lebih penting","Sila kedua harus diabaikan"],jawaban:"Semua sila saling mendukung dan tidak bisa dipisahkan"},
+{soal:"Contoh penerapan sila pertama Pancasila di sekolah adalah…",pilihan:["Menyanyikan lagu Indonesia Raya","Membantu teman yang berbeda agama","Mengambil barang teman","Membuang sampah sembarangan"],jawaban:"Membantu teman yang berbeda agama"},
+{soal:"Tradisi gotong royong di desa biasanya dilakukan untuk…",pilihan:["Memperbaiki jalan dan membersihkan lingkungan","Bermain bersama","Tidur siang","Menonton televisi"],jawaban:"Memperbaiki jalan dan membersihkan lingkungan"},
+{soal:"Gotong royong di kabupaten/kota biasanya dilakukan untuk…",pilihan:["Membersihkan taman, sungai, dan fasilitas umum","Bermain di lapangan","Mengadakan lomba saja","Membeli barang"],jawaban:"Membersihkan taman, sungai, dan fasilitas umum"},
+{soal:"Norma adalah…",pilihan:["Aturan hidup yang harus dipatuhi","Barang yang dimiliki orang","Tempat bermain","Lagu nasional"],jawaban:"Aturan hidup yang harus dipatuhi"},
+{soal:"Contoh norma dan aturan di sekolah adalah…",pilihan:["Tidak merusak fasilitas sekolah","Bermain curang","Membuang sampah sembarangan","Memukul teman"],jawaban:"Tidak merusak fasilitas sekolah"},
+{soal:"Hak berarti…",pilihan:["Sesuatu yang diterima atau dimiliki","Sesuatu yang harus dilakukan","Sesuatu yang bisa dicuri","Sesuatu yang diabaikan"],jawaban:"Sesuatu yang diterima atau dimiliki"},
+{soal:"Kewajiban berarti…",pilihan:["Sesuatu yang harus dilakukan","Sesuatu yang bebas diabaikan","Sesuatu yang hanya milik teman","Sesuatu yang menyenangkan saja"],jawaban:"Sesuatu yang harus dilakukan"},
+{soal:"Contoh pelaksanaan hak kita di lingkungan sekitar adalah…",pilihan:["Mendapat pendidikan dan fasilitas umum","Mencoret tembok sekolah","Mengganggu tetangga","Membuat sampah sembarangan"],jawaban:"Mendapat pendidikan dan fasilitas umum"},
+{soal:"Contoh pelaksanaan kewajiban di lingkungan sekitar adalah…",pilihan:["Membersihkan lingkungan sekitar","Membiarkan sampah berserakan","Mengganggu orang lain","Bermain terus"],jawaban:"Membersihkan lingkungan sekitar"},
+{soal:"Macam-macam norma aturan di masyarakat antara lain…",pilihan:["Norma hukum, agama, kesusilaan, kesopanan","Norma permainan","Norma warna baju","Norma musik"],jawaban:"Norma hukum, agama, kesusilaan, kesopanan"},
+{soal:"Manfaat norma dan aturan adalah…",pilihan:["Agar hidup tertib, aman, dan nyaman","Agar bisa bebas melakukan apa saja","Agar menang sendiri","Agar tidak peduli orang lain"],jawaban:"Agar hidup tertib, aman, dan nyaman"},
+{soal:"Pelaksanaan norma dan aturan di sekitar contohnya…",pilihan:["Memakai helm saat naik motor","Membuang sampah sembarangan","Memotong antrian","Tidak patuh lampu lalu lintas"],jawaban:"Memakai helm saat naik motor"},
+{soal:"Pelaksanaan hak dan kewajiban di sekitar contohnya…",pilihan:["Mendapat air bersih dan ikut menjaga kebersihan sungai","Membuang sampah sembarangan","Merusak fasilitas umum","Mengambil hak orang lain"],jawaban:"Mendapat air bersih dan ikut menjaga kebersihan sungai"},
+{soal:"Contoh melestarikan dan menghargai keragaman Indonesia adalah…",pilihan:["Menghormati teman dari suku dan agama berbeda","Mengejek teman yang berbeda","Memaksakan makanan sendiri","Menjauhi teman yang berbeda"],jawaban:"Menghormati teman dari suku dan agama berbeda"},
+{soal:"Contoh persatuan dan kesatuan di sekolah adalah…",pilihan:["Saling bekerja sama saat belajar dan bermain","Saling bersaing untuk menang sendiri","Mengganggu teman","Tidak mau berteman"],jawaban:"Saling bekerja sama saat belajar dan bermain"},
+{soal:"Tata cara berperilaku di kabupaten/kota contohnya…",pilihan:["Membuang sampah pada tempatnya dan tertib berlalu lintas","Membunyikan klakson sembarangan","Melanggar aturan lampu lalu lintas","Merusak fasilitas umum"],jawaban:"Membuang sampah pada tempatnya dan tertib berlalu lintas"},
+{soal:"Kerja sama pemerintah di kabupaten/kota biasanya dilakukan untuk…",pilihan:["Membuat fasilitas umum bersih, aman, dan nyaman","Bermain di taman","Mengadakan lomba saja","Membeli barang"],jawaban:"Membuat fasilitas umum bersih, aman, dan nyaman"},
+{soal:"Tradisi gotong royong menunjukkan…",pilihan:["Nilai Pancasila tentang kerja sama dan kepedulian","Hanya untuk kesenangan sendiri","Agar bisa bersaing","Agar terlihat pintar"],jawaban:"Nilai Pancasila tentang kerja sama dan kepedulian"},
+{soal:"Contoh penerapan Pancasila dalam kehidupan sehari-hari adalah…",pilihan:["Membantu teman, menjaga lingkungan, dan menghormati aturan","Mengganggu teman","Membuang sampah sembarangan","Memukul teman yang berbeda pendapat"],jawaban:"Membantu teman, menjaga lingkungan, dan menghormati aturan"}
+];
+
+let jawabanUser = JSON.parse(localStorage.getItem("jawabanUser5")) || {};
+const form = document.getElementById("kuisForm");
+const progressBar = document.getElementById("progress-bar");
+
+function renderSoal(){
+  form.innerHTML = "";
+  soalData.forEach((s,index)=>{
+    const div = document.createElement("div");
+    div.className = "soal";
+    div.innerHTML = `<strong>${index+1}. ${s.soal}</strong><div class="jawaban"></div>`;
+    const jawabanDiv = div.querySelector(".jawaban");
+    s.pilihan.forEach(pil=>{
+      const checked = jawabanUser[index] === pil ? "checked" : "";
+      const id = `soal${index}_${pil}`;
+      jawabanDiv.innerHTML += `
+        <label for="${id}">
+          <input type="radio" name="soal${index}" id="${id}" value="${pil}" ${checked}> ${pil}
+        </label>
+      `;
+    });
+    form.appendChild(div);
+  });
+
+  form.querySelectorAll("input[type=radio]").forEach(input=>{
+    input.addEventListener("change",(e)=>{
+      const idx = parseInt(e.target.name.replace("soal",""));
+      jawabanUser[idx] = e.target.value;
+      localStorage.setItem("jawabanUser5",JSON.stringify(jawabanUser));
+      updateProgress();
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  let answered = Object.keys(jawabanUser).length;
+  let percent = (answered/soalData.length)*100;
+  progressBar.style.width = percent+"%";
+}
+
+renderSoal();
+
+// Timer
+let timeLeft = 25*60;
+const timerEl = document.getElementById("timer");
+const timer = setInterval(()=>{
+  let minutes = Math.floor(timeLeft/60);
+  let seconds = timeLeft%60;
+  timerEl.textContent = `${minutes.toString().padStart(2,"0")}:${seconds.toString().padStart(2,"0")}`;
+  if(timeLeft>600) timerEl.style.color="#27ae60";
+  else if(timeLeft>300) timerEl.style.color="#f1c40f";
+  else timerEl.style.color="#e74c3c";
+  if(timeLeft<=0){ clearInterval(timer); selesai(); }
+  timeLeft--;
+},1000);
+
+document.getElementById("selesaiBtn").addEventListener("click",selesai);
+
+function selesai(){
+  clearInterval(timer);
+  let score = 0;
+  soalData.forEach((s,index)=>{
+    const div = form.children[index];
+    const pilihanEls = div.querySelectorAll("input");
+    pilihanEls.forEach(input=>{
+      input.disabled = true;
+      const label = input.parentElement;
+      if(input.value === s.jawaban){
+        label.classList.add("correct");
+        label.innerHTML += " ✔";
+      }
+      if(jawabanUser[index] && jawabanUser[index] !== s.jawaban && input.checked){
+        label.classList.add("wrong");
+        label.innerHTML += " ✖";
+      }
+    });
+    if(jawabanUser[index] === s.jawaban) score++;
+  });
+  const nilai = Math.round((score/soalData.length)*100);
+  document.getElementById("result").textContent = `Nilai Anda: ${nilai}`;
+}
+</script>
+</body>
+</html>
